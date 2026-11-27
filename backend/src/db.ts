@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export async function connectDB(uri: string): Promise<void> {
-    await mongoose.connect(uri);
-    console.log("MongoDB підключено");
+export async function connectDB(uri: string, dbName: string): Promise<void> {
+    await mongoose.connect(uri, { dbName });
+    console.log(`MongoDB підключено (база "${dbName}")`);
 }

@@ -1,0 +1,192 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import { z } from "zod";
+import { config } from "../config.ts";
+import { HttpError } from "../lib/http-error.ts";
+import { sendMail } from "../lib/mailer.ts";
+import { hashPassword, verifyPassword } from "../lib/password.ts";
+import { createToken, hashToken } from "../lib/tokens.ts";
+import { parse } from "../lib/validate.ts";
+import {
+    clearSessionCookie,
+    currentUser,
+    requireAuth,
+    startSession,
+} from "../middleware/auth.ts";
+import { OneTimeToken, type TokenType } from "../models/one-time-token.ts";
+import { Session } from "../models/session.ts";
+import { User, toPublicUser, type UserDocument } from "../models/user.ts";
+
+export const authRouter = Router();
+
+// Не більше 20 спроб за 15 хвилин з однієї IP — захист від підбору пароля
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Забагато спроб. Спробуйте пізніше" },
+});
+
+// ---------- схеми даних (що має прийти в req.body) ----------
+const email = z.string().trim().toLowerCase().pipe(z.email("Неправильний email"));
+const password = z.string().min(8, "Пароль — мінімум 8 символів").max(128);
+const name = z.string().trim().min(2, "Ім'я — мінімум 2 символи").max(60);
+
+const registerSchema = z.object({ name, email, password });
+const loginSchema = z.object({ email, password: z.string().min(1) });
+const tokenSchema = z.object({ token: z.string().min(1) });
+const forgotSchema = z.object({ email });
+const resetSchema = z.object({ token: z.string().min(1), password });
+const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: password });
+const updateMeSchema = z.object({ name });
+
+// ---------- допоміжні функції ----------
+const HOUR = 60 * 60 * 1000;
+
+async function issueToken(user: UserDocument, type: TokenType, ttlMs: number): Promise<string> {
+    // старі токени цього типу більше не дійсні
+    await OneTimeToken.deleteMany({ user: user._id, type });
+    const { token, hash } = createToken();
+    await OneTimeToken.create({ tokenHash: hash, user: user._id, type, expiresAt: new Date(Date.now() + ttlMs) });
+    return token;
+}
+
+async function sendVerificationEmail(user: UserDocument): Promise<void> {
+    const token = await issueToken(user, "verify-email", 24 * HOUR);
+    await sendMail({
+        to: user.email,
+        subject: "Підтвердіть email",
+        text: `Привіт, ${user.name}! Підтвердіть email за посиланням (дійсне 24 години):\n${config.clientUrl}/verify-email?token=${token}`,
+    });
+}
+
+// знаходить дійсний токен і одразу видаляє його (одноразовий)
+async function consumeToken(token: string, type: TokenType) {
+    const found = await OneTimeToken.findOneAndDelete({
+        tokenHash: hashToken(token),
+        type,
+        expiresAt: { $gt: new Date() },
+    });
+    if (!found) throw new HttpError(400, "Посилання недійсне або застаріло");
+    return found;
+}
+
+// ---------- маршрути ----------
+
+// Реєстрація → одразу вхід + лист для підтвердження email
+authRouter.post("/register", authLimiter, async (req, res) => {
+    const data = parse(registerSchema, req.body);
+
+    if (await User.exists({ email: data.email })) {
+        throw new HttpError(409, "Користувач з таким email уже існує");
+    }
+
+    const user = await User.create({
+        name: data.name,
+        email: data.email,
+        passwordHash: await hashPassword(data.password),
+    });
+
+    await sendVerificationEmail(user);
+    await startSession(res, user.id);
+    res.status(201).json({ user: toPublicUser(user) });
+});
+
+authRouter.post("/login", authLimiter, async (req, res) => {
+    const data = parse(loginSchema, req.body);
+
+    const user = await User.findOne({ email: data.email }).select("+passwordHash");
+    // однакова відповідь для "немає такого email" і "неправильний пароль",
+    // щоб не підказувати, які email зареєстровані
+    if (!user || !(await verifyPassword(data.password, user.passwordHash))) {
+        throw new HttpError(401, "Неправильний email або пароль");
+    }
+
+    await startSession(res, user.id);
+    res.json({ user: toPublicUser(user) });
+});
+
+authRouter.post("/logout", async (req, res) => {
+    if (req.sessionId) await Session.findByIdAndDelete(req.sessionId);
+    clearSessionCookie(res);
+    res.status(204).end();
+});
+
+// Хто я? Фронтенд викликає це при завантаженні, щоб знати, чи користувач увійшов
+authRouter.get("/me", requireAuth, (req, res) => {
+    res.json({ user: toPublicUser(currentUser(req)) });
+});
+
+authRouter.patch("/me", requireAuth, async (req, res) => {
+    const user = currentUser(req);
+    const data = parse(updateMeSchema, req.body);
+    user.name = data.name;
+    await user.save();
+    res.json({ user: toPublicUser(user) });
+});
+
+authRouter.post("/verify-email", async (req, res) => {
+    const { token } = parse(tokenSchema, req.body);
+    const found = await consumeToken(token, "verify-email");
+    const user = await User.findByIdAndUpdate(found.user, { emailVerified: true }, { returnDocument: "after" });
+    if (!user) throw new HttpError(400, "Користувача не знайдено");
+    res.json({ user: toPublicUser(user) });
+});
+
+authRouter.post("/resend-verification", authLimiter, requireAuth, async (req, res) => {
+    const user = currentUser(req);
+    if (user.emailVerified) throw new HttpError(400, "Email уже підтверджено");
+    await sendVerificationEmail(user);
+    res.json({ message: "Лист надіслано" });
+});
+
+// Завжди однакова відповідь — щоб не можна було перевірити, чи є такий email
+authRouter.post("/forgot-password", authLimiter, async (req, res) => {
+    const data = parse(forgotSchema, req.body);
+    const user = await User.findOne({ email: data.email });
+
+    if (user) {
+        const token = await issueToken(user, "reset-password", HOUR);
+        await sendMail({
+            to: user.email,
+            subject: "Скидання пароля",
+            text: `Щоб задати новий пароль, перейдіть за посиланням (дійсне 1 годину):\n${config.clientUrl}/reset-password?token=${token}\nЯкщо ви не просили скидання — просто проігноруйте цей лист.`,
+        });
+    }
+
+    res.json({ message: "Якщо такий email зареєстровано, ми надіслали на нього лист" });
+});
+
+authRouter.post("/reset-password", authLimiter, async (req, res) => {
+    const data = parse(resetSchema, req.body);
+    const found = await consumeToken(data.token, "reset-password");
+
+    const user = await User.findById(found.user);
+    if (!user) throw new HttpError(400, "Користувача не знайдено");
+
+    user.passwordHash = await hashPassword(data.password);
+    // перехід за посиланням з листа доводить володіння поштою
+    user.emailVerified = true;
+    await user.save();
+
+    // вийти з усіх пристроїв: якщо пароль вкрали, старі сесії більше не працюють
+    await Session.deleteMany({ user: user._id });
+    clearSessionCookie(res);
+    res.json({ message: "Пароль змінено. Увійдіть з новим паролем" });
+});
+
+authRouter.post("/change-password", requireAuth, async (req, res) => {
+    const data = parse(changePasswordSchema, req.body);
+    const user = await User.findById(currentUser(req)._id).select("+passwordHash");
+    if (!user || !(await verifyPassword(data.currentPassword, user.passwordHash))) {
+        throw new HttpError(400, "Поточний пароль неправильний");
+    }
+
+    user.passwordHash = await hashPassword(data.newPassword);
+    await user.save();
+
+    // інші пристрої виходять, поточна сесія лишається
+    await Session.deleteMany({ user: user._id, _id: { $ne: req.sessionId } });
+    res.json({ message: "Пароль змінено" });
+});

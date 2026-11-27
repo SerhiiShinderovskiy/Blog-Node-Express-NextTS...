@@ -1,30 +1,17 @@
-import express from "express";
+import { createApp } from "./app.ts";
+import { config } from "./config.ts";
 import { connectDB } from "./db.ts";
 
-const PORT = Number(process.env.PORT) || 4000;
-const MONGODB_URI = process.env.MONGODB_URI;
-
-const app = express();
-
-// middleware: перетворює JSON з тіла запиту на об'єкт req.body
-app.use(express.json());
-
-// перший ендпоінт: перевірка, що сервер живий
-app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
-});
-
 async function start() {
-    if (!MONGODB_URI) {
-        console.error("Немає MONGODB_URI у файлі .env");
-        process.exit(1);
-    }
+    await connectDB(config.mongoUri, config.mongoDb);
 
-    await connectDB(MONGODB_URI);
-
-    app.listen(PORT, () => {
-        console.log(`Сервер працює: http://localhost:${PORT}`);
+    const app = createApp();
+    app.listen(config.port, () => {
+        console.log(`Сервер працює: http://localhost:${config.port}`);
     });
 }
 
-start();
+start().catch(error => {
+    console.error("Не вдалося запустити сервер:", error);
+    process.exit(1);
+});
