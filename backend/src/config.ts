@@ -4,7 +4,7 @@
 function required(name: string): string {
     const value = process.env[name];
     if (!value) {
-        console.error(`Немає ${name} у файлі .env`);
+        console.error(`Missing ${name} in .env`);
         process.exit(1);
     }
     return value;

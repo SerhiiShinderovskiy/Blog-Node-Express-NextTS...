@@ -19,7 +19,7 @@ const transport = config.smtp
 // посилання для підтвердження/скидання можна скопіювати звідти.
 export async function sendMail(mail: Mail): Promise<void> {
     if (!transport) {
-        console.log(`\n📧 Лист для ${mail.to}\nТема: ${mail.subject}\n${mail.text}\n`);
+        console.log(`\n📧 Email to ${mail.to}\nSubject: ${mail.subject}\n${mail.text}\n`);
         return;
     }
     await transport.sendMail({ from: config.mailFrom, ...mail });

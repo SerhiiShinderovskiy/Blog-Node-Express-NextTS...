@@ -29,7 +29,7 @@ export const uploadImage = multer({
     limits: { fileSize: 5 * 1024 * 1024 }, // 5 МБ
     fileFilter: (_req, file, cb) => {
         if (file.mimetype in EXTENSIONS) cb(null, true);
-        else cb(new HttpError(400, "Дозволені лише зображення: jpg, png, webp, gif, avif"));
+        else cb(new HttpError(400, "Only images are allowed: jpg, png, webp, gif, avif"));
     },
 });
 

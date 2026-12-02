@@ -52,24 +52,24 @@ export async function loadUser(req: Request, _res: Response, next: NextFunction)
 
 // Ставиться на маршрути, де потрібен вхід
 export function requireAuth(req: Request, _res: Response, next: NextFunction) {
-    if (!req.user) throw new HttpError(401, "Потрібно увійти");
+    if (!req.user) throw new HttpError(401, "Login required");
     next();
 }
 
 export function requireVerified(req: Request, _res: Response, next: NextFunction) {
-    if (!req.user) throw new HttpError(401, "Потрібно увійти");
-    if (!req.user.emailVerified) throw new HttpError(403, "Спершу підтвердіть email");
+    if (!req.user) throw new HttpError(401, "Login required");
+    if (!req.user.emailVerified) throw new HttpError(403, "Please verify your email first");
     next();
 }
 
 export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
-    if (!req.user) throw new HttpError(401, "Потрібно увійти");
-    if (req.user.role !== "admin") throw new HttpError(403, "Лише для адміністратора");
+    if (!req.user) throw new HttpError(401, "Login required");
+    if (req.user.role !== "admin") throw new HttpError(403, "Admins only");
     next();
 }
 
 // У обробниках після requireAuth: TS не знає, що req.user точно є, — ця функція це гарантує
 export function currentUser(req: Request): UserDocument {
-    if (!req.user) throw new HttpError(401, "Потрібно увійти");
+    if (!req.user) throw new HttpError(401, "Login required");
     return req.user;
 }

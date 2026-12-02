@@ -7,11 +7,11 @@ async function start() {
 
     const app = createApp();
     app.listen(config.port, () => {
-        console.log(`Сервер працює: http://localhost:${config.port}`);
+        console.log(`Server running: http://localhost:${config.port}`);
     });
 }
 
 start().catch(error => {
-    console.error("Не вдалося запустити сервер:", error);
+    console.error("Failed to start server:", error);
     process.exit(1);
 });

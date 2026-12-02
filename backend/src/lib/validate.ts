@@ -10,9 +10,9 @@ export function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T>
 }
 
 // id з адреси (/posts/:id) має бути схожий на ObjectId, інакше одразу 404
-export function assertObjectId(id: string, what = "Запис"): void {
+export function assertObjectId(id: string, what = "Record"): void {
     if (!isValidObjectId(id)) {
-        throw new HttpError(404, `${what} не знайдено`);
+        throw new HttpError(404, `${what} not found`);
     }
 }
 

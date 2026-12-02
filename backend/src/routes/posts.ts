@@ -60,14 +60,14 @@ postsRouter.get("/:slug", async (req, res) => {
 
     const canSeeDrafts = req.user?.role === "admin";
     if (!post || (post.status !== "published" && !canSeeDrafts)) {
-        throw new HttpError(404, "Статтю не знайдено");
+        throw new HttpError(404, "Post not found");
     }
     res.json({ post: toPostFull(post) });
 });
 
 async function findPublishedPostId(slug: string) {
     const post = await Post.findOne({ slug, status: "published" }).select("_id").lean();
-    if (!post) throw new HttpError(404, "Статтю не знайдено");
+    if (!post) throw new HttpError(404, "Post not found");
     return post._id;
 }
 
@@ -82,7 +82,7 @@ postsRouter.get("/:slug/comments", async (req, res) => {
 });
 
 const commentSchema = z.object({
-    text: z.string().trim().min(1, "Коментар порожній").max(2000),
+    text: z.string().trim().min(1, "Comment is empty").max(2000),
 });
 
 // POST /api/posts/:slug/comments — лише для користувачів з підтвердженим email
@@ -101,14 +101,14 @@ postsRouter.post("/:slug/comments", requireVerified, async (req, res) => {
 // DELETE /api/comments/:id — автор коментаря або адмін
 commentsRouter.delete("/:id", requireAuth, async (req, res) => {
     const id = String(req.params.id);
-    assertObjectId(id, "Коментар");
+    assertObjectId(id, "Comment");
     const comment = await Comment.findById(id);
-    if (!comment) throw new HttpError(404, "Коментар не знайдено");
+    if (!comment) throw new HttpError(404, "Comment not found");
 
     const user = currentUser(req);
     const isOwner = comment.author.equals(user._id);
     if (!isOwner && user.role !== "admin") {
-        throw new HttpError(403, "Можна видаляти лише свої коментарі");
+        throw new HttpError(403, "You can only delete your own comments");
     }
 
     await comment.deleteOne();

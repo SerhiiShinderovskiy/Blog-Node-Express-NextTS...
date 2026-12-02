@@ -43,7 +43,7 @@ adminRouter.get("/stats", async (_req, res) => {
 // ================= Статті =================
 
 const postBodySchema = z.object({
-    title: z.string().trim().min(1, "Потрібен заголовок").max(200),
+    title: z.string().trim().min(1, "Title is required").max(200),
     slug: z.string().trim().max(80).optional(),
     excerpt: z.string().trim().max(500).default(""),
     content: z.string().default(""),
@@ -77,15 +77,15 @@ async function uniqueSlug(source: string, exceptId?: string): Promise<string> {
 }
 
 async function findPostOr404(id: string) {
-    assertObjectId(id, "Статтю");
+    assertObjectId(id, "Post");
     const post = await Post.findById(id);
-    if (!post) throw new HttpError(404, "Статтю не знайдено");
+    if (!post) throw new HttpError(404, "Post not found");
     return post;
 }
 
 async function populatedPost(id: Types.ObjectId) {
     const post = await Post.findById(id).populate<{ author: Author }>("author", "name").lean();
-    if (!post) throw new HttpError(404, "Статтю не знайдено");
+    if (!post) throw new HttpError(404, "Post not found");
     return toPostFull(post);
 }
 
@@ -160,12 +160,12 @@ adminRouter.delete("/posts/:id", async (req, res) => {
 
 // POST /api/admin/posts/:id/cover — form-data з полем "cover" (файл)
 adminRouter.post("/posts/:id/cover", uploadImage.single("cover"), async (req, res) => {
-    if (!req.file) throw new HttpError(400, "Додайте файл у поле cover");
+    if (!req.file) throw new HttpError(400, "Add a file to the cover field");
 
     const post = await Post.findById(req.params.id).catch(() => null);
     if (!post) {
         await removeUpload(`/uploads/${req.file.filename}`); // файл уже збережено — прибрати
-        throw new HttpError(404, "Статтю не знайдено");
+        throw new HttpError(404, "Post not found");
     }
 
     await removeUpload(post.coverImage); // стара картинка більше не потрібна
@@ -205,27 +205,27 @@ adminRouter.get("/users", async (req, res) => {
 });
 
 adminRouter.patch("/users/:id/role", async (req, res) => {
-    assertObjectId(req.params.id, "Користувача");
+    assertObjectId(req.params.id, "User");
     const { role } = parse(roleSchema, req.body);
 
     // захист: адмін не може випадково забрати права сам у себе
     if (currentUser(req).id === req.params.id && role !== "admin") {
-        throw new HttpError(400, "Не можна зняти роль адміністратора із себе");
+        throw new HttpError(400, "You cannot remove your own admin role");
     }
 
     const user = await User.findByIdAndUpdate(req.params.id, { role }, { returnDocument: "after" });
-    if (!user) throw new HttpError(404, "Користувача не знайдено");
+    if (!user) throw new HttpError(404, "User not found");
     res.json({ user: toPublicUser(user) });
 });
 
 adminRouter.delete("/users/:id", async (req, res) => {
-    assertObjectId(req.params.id, "Користувача");
+    assertObjectId(req.params.id, "User");
     if (currentUser(req).id === req.params.id) {
-        throw new HttpError(400, "Не можна видалити самого себе");
+        throw new HttpError(400, "You cannot delete yourself");
     }
 
     const user = await User.findById(req.params.id);
-    if (!user) throw new HttpError(404, "Користувача не знайдено");
+    if (!user) throw new HttpError(404, "User not found");
 
     // прибрати все, що належить користувачу (статті лишаються — їх пишуть адміни)
     await Promise.all([
@@ -261,18 +261,18 @@ adminRouter.get("/comments", async (req, res) => {
 });
 
 adminRouter.patch("/comments/:id", async (req, res) => {
-    assertObjectId(req.params.id, "Коментар");
+    assertObjectId(req.params.id, "Comment");
     const { status } = parse(commentStatusSchema, req.body);
     const comment = await Comment.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" })
         .populate<{ author: Author }>("author", "name")
         .lean();
-    if (!comment) throw new HttpError(404, "Коментар не знайдено");
+    if (!comment) throw new HttpError(404, "Comment not found");
     res.json({ comment: toComment(comment) });
 });
 
 adminRouter.delete("/comments/:id", async (req, res) => {
-    assertObjectId(req.params.id, "Коментар");
+    assertObjectId(req.params.id, "Comment");
     const comment = await Comment.findByIdAndDelete(req.params.id);
-    if (!comment) throw new HttpError(404, "Коментар не знайдено");
+    if (!comment) throw new HttpError(404, "Comment not found");
     res.status(204).end();
 });
