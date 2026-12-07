@@ -12,12 +12,12 @@ export default function CategotyCard({
     description,
 }: CategotyCardProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-neutral-600">
-      {/* <Icon size={32} strokewidth={2} /> */}
-      <h2 className="mt-8 text-2xl font-semibold">
+    <div className="flex flex-col gap-1 p-3 rounded-2xl bg-neutral-800">
+      <Icon size={24} strokeWidth={2} />
+      <h2 className="mt-6 text-2xl font-semibold">
         {title}
       </h2>
-      <p className="mt-2 text-neutral-400">
+      <p className="text-neutral-400">
         {description}
       </p>
     </div>
