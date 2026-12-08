@@ -6,20 +6,20 @@ type CategotyCardProps = {
     description: string;
 }
 
-export default function CategotyCard({
+export default function CategoryCard({
     icon: Icon,
     title,
     description,
 }: CategotyCardProps) {
   return (
-    <div className="flex flex-col gap-1 p-3 rounded-2xl bg-neutral-800">
+    <section className="flex flex-col gap-1 p-3 rounded-2xl bg-neutral-800">
       <Icon size={24} strokeWidth={2} />
-      <h2 className="mt-6 text-2xl font-semibold">
+      <h3 className="mt-6 text-2xl font-semibold">
         {title}
-      </h2>
+      </h3>
       <p className="text-neutral-400">
         {description}
       </p>
-    </div>
+    </section>
   );
 }

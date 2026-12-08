@@ -1,5 +1,5 @@
 import {Code2, Lightbulb, BookOpen, Coffee} from "lucide-react";
-import CategotyCard from "./CategotyCard";
+import CategotyCard from "./CategoryCard";
 
 const categories = [
   {
@@ -24,10 +24,10 @@ const categories = [
   },
 ]
 
-export function Categories() {
+export default function Categories() {
   return (
     <div className="flex flex-col gap-4 py-4 px-3">
-      <p>What you&apos;ll find here</p>
+      <h2>What you&apos;ll find here</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {categories.map((category) => (
           <CategotyCard
