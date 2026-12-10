@@ -16,3 +16,10 @@ export type Post = {
     updatedAt: string;
     author: Author;
 }
+
+export type PostResponse = {
+    items: Post[];
+    total: number;
+    page: number;
+    totalPages: number;
+}

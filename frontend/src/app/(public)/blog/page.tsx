@@ -1,7 +1,10 @@
+import PostList from "@/components/blog/PostList";
+import { Suspense } from "react";
+
 export default function Page() {
   return (
-    <div>
-      Blog
-    </div>
+    <Suspense fallback={"Loading Posts"}>
+      <PostList/>
+    </Suspense>
   );
 }
