@@ -11,7 +11,7 @@ export default function Button({
   children,
   variant = "secondary",
   size = "sm",
-  className = "",
+  className,
   ...props
 }: ButtonProps) {
   const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed";
@@ -34,7 +34,10 @@ export default function Button({
   return (
     <button
       className={cn(
-        `${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`,
+        baseStyles,
+        variants[variant],
+        sizes[size],
+        className
       )}
       {...props}
     >

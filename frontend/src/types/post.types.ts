@@ -1,20 +1,20 @@
 export type Author = {
-    id: number;
+    id: string;
     name: string;
 }
 
 export type Post = {
-    id: number;
+    id: string;
     title: string;
-    slug?: string;
-    excerpt?: string;
-    coverImage: string;
+    slug: string;
+    excerpt: string;
+    coverImage: string | null;
     tags: string[];
     status: 'draft' | 'published';
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
-    author: Author;
+    author: Author | null;
 }
 
 export type PostResponse = {

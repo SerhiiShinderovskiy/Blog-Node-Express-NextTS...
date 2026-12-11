@@ -1,6 +1,6 @@
 import type {LucideIcon} from "lucide-react";
 
-type CategotyCardProps = {
+type CategoryCardProps = {
     icon: LucideIcon;
     title: string;
     description: string;
@@ -10,7 +10,7 @@ export default function CategoryCard({
     icon: Icon,
     title,
     description,
-}: CategotyCardProps) {
+}: CategoryCardProps) {
   return (
     <section className="flex flex-col gap-1 p-3 rounded-2xl bg-neutral-800">
       <Icon size={24} strokeWidth={2} />

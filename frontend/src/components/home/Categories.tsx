@@ -1,5 +1,5 @@
 import {Code2, Lightbulb, BookOpen, Coffee} from "lucide-react";
-import CategotyCard from "./CategoryCard";
+import CategoryCard from "./CategoryCard";
 
 const categories = [
   {
@@ -30,7 +30,7 @@ export default function Categories() {
       <h2>What you&apos;ll find here</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {categories.map((category) => (
-          <CategotyCard
+          <CategoryCard
             key={category.title}
             {...category}
           />

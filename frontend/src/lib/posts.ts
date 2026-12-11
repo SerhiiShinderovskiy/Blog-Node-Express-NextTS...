@@ -1,4 +1,4 @@
-import type { Post } from "@/types/post.types";
+import type { PostResponse } from "@/types/post.types";
 import { apiFetch } from "./api";
 
 export async function getPosts() {
@@ -8,5 +8,5 @@ export async function getPosts() {
         throw new Error("Failed to fetch posts");
     }
 
-    return response.json() as Promise<Post[]>;
+    return response.json() as Promise<PostResponse>;
 }

@@ -1,7 +1,36 @@
-export default function PostCard() {
+import type { Post } from "@/types/post.types";
+import Image from "next/image";
+
+export default async function PostCard({
+  coverImage,
+  title,
+  excerpt,
+  author,
+  publishedAt,
+}: Post) {
   return (
-    <div>
-      
-    </div>
+    <article className="flex w-full">
+      <div className="w-1/4 shrink-0">
+        <Image
+          src={`${coverImage}`}
+          alt={`${coverImage}`}
+          width={100}
+          height={50}
+          className="object-cover aspect-video"
+        />
+      </div>
+
+      <div className="flex flex-col flex-1 min-w-0 gap-1.5 mt-3">
+        <h3>{title}</h3>
+        <p className="line-clamp-2">{excerpt}</p>
+
+        <div className="flex items-center gap-1.5 mt-auto">
+          <span className="flex gap-1.5">{author?.name}</span>
+          <span aria-hidden={true}>·</span>
+          <time>{publishedAt}</time>
+        </div>
+        
+      </div>
+    </article>
   );
 }
