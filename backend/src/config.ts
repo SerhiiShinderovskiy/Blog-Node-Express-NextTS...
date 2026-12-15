@@ -18,7 +18,13 @@ export const config = {
     mongoUri: required("MONGODB_URI"),
     mongoDb: process.env.MONGODB_DB || "blog",
     // адреса фронтенду: для CORS і посилань у листах
-    clientUrl: process.env.CLIENT_URL || "http://localhost:4000",
+    clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
+    // хмарне сховище картинок (ключі — лише тут, на бекенді, ніколи на фронтенді)
+    cloudinary: {
+        cloudName: required("CLOUDINARY_CLOUD_NAME"),
+        apiKey: required("CLOUDINARY_API_KEY"),
+        apiSecret: required("CLOUDINARY_API_SECRET"),
+    },
     // SMTP необов'язковий: без нього листи виводяться в консоль
     smtp: process.env.SMTP_HOST
         ? {

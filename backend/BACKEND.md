@@ -95,7 +95,18 @@ npm run make-admin -- твій@email.com # зробити користувача
 | DELETE | `/comments/:id`                  | видалити                                                          |
 
 Списки повертають `{ items, total, page, totalPages }`.
-Картинка статті — поле `coverImage`, наприклад `/uploads/1732...png`; повна адреса: `http://localhost:4000` + `coverImage`.
+Картинка статті — поле `coverImage`: **повна адреса** в Cloudinary, наприклад `https://res.cloudinary.com/<cloud>/image/upload/v123/blog/covers/abc.png`. Фронтенд використовує її як є.
+
+### Як зберігаються картинки (Cloudinary)
+
+```
+Postman/фронт → multer (файл у пам'яті, до 5 МБ, лише картинки) → Cloudinary (папка blog/covers) → у MongoDB: coverImage + coverPublicId
+```
+
+- Ключі — у `.env` бекенду: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Без них сервер не стартує. На фронтенд їх не передаємо.
+- `coverPublicId` — «ім'я» картинки в Cloudinary, потрібне для видалення. У відповідях API його немає.
+- Заміна обкладинки: спершу нова → у хмару, потім збереження статті, і лише потім видалення старої. Так стаття ніколи не лишається без картинки через збій.
+- Код: `src/lib/cloudinary.ts` (завантаження/видалення), `src/middleware/upload.ts` (multer).
 
 ### Адмінка додаткове `/api/admin` (лише роль admin)
 

@@ -5,7 +5,8 @@ import { HttpError } from "../lib/http-error.ts";
 import { slugify } from "../lib/slug.ts";
 import { assertObjectId, pageResult, parse, parsePagination } from "../lib/validate.ts";
 import { currentUser, requireAdmin } from "../middleware/auth.ts";
-import { removeUpload, uploadImage } from "../middleware/upload.ts";
+import { deleteImageFromCloud, uploadImageToCloud } from "../lib/cloudinary.ts";
+import { uploadImage } from "../middleware/upload.ts";
 import { Comment, COMMENT_STATUSES } from "../models/comment.ts";
 import { Post, POST_STATUSES } from "../models/post.ts";
 import { Session } from "../models/session.ts";
@@ -153,8 +154,8 @@ adminRouter.patch("/posts/:id", async (req, res) => {
 adminRouter.delete("/posts/:id", async (req, res) => {
     const post = await findPostOr404(req.params.id);
     await Comment.deleteMany({ post: post._id }); // разом зі статтею — її коментарі
-    await removeUpload(post.coverImage);
     await post.deleteOne();
+    await deleteImageFromCloud(post.coverPublicId);
     res.status(204).end();
 });
 
@@ -162,23 +163,36 @@ adminRouter.delete("/posts/:id", async (req, res) => {
 adminRouter.post("/posts/:id/cover", uploadImage.single("cover"), async (req, res) => {
     if (!req.file) throw new HttpError(400, "Add a file to the cover field");
 
-    const post = await Post.findById(req.params.id).catch(() => null);
-    if (!post) {
-        await removeUpload(`/uploads/${req.file.filename}`); // файл уже збережено — прибрати
-        throw new HttpError(404, "Post not found");
+    // спершу перевіряємо статтю: файл поки лише в пам'яті, у хмару ще нічого не пішло.
+    // String(): з multer у ланцюжку TS вважає params.id "string | string[]"
+    const post = await findPostOr404(String(req.params.id));
+    const oldPublicId = post.coverPublicId;
+
+    // 1) нова картинка → Cloudinary
+    const uploaded = await uploadImageToCloud(req.file.buffer);
+
+    // 2) зберігаємо її адресу в статті; якщо збереження впало — прибираємо нову картинку з хмари
+    post.coverImage = uploaded.url;
+    post.coverPublicId = uploaded.publicId;
+    try {
+        await post.save();
+    } catch (error) {
+        await deleteImageFromCloud(uploaded.publicId);
+        throw error;
     }
 
-    await removeUpload(post.coverImage); // стара картинка більше не потрібна
-    post.coverImage = `/uploads/${req.file.filename}`;
-    await post.save();
+    // 3) і лише тепер видаляємо стару: нова вже надійно збережена
+    await deleteImageFromCloud(oldPublicId);
     res.json({ post: await populatedPost(post._id) });
 });
 
 adminRouter.delete("/posts/:id/cover", async (req, res) => {
     const post = await findPostOr404(req.params.id);
-    await removeUpload(post.coverImage);
+    const oldPublicId = post.coverPublicId;
     post.coverImage = null;
+    post.coverPublicId = null;
     await post.save();
+    await deleteImageFromCloud(oldPublicId);
     res.json({ post: await populatedPost(post._id) });
 });
 

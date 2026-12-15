@@ -8,8 +8,10 @@ const postSchema = new Schema(
         slug: { type: String, required: true, unique: true },
         excerpt: { type: String, default: "", maxlength: 500 },
         content: { type: String, default: "" },
-        // шлях до картинки на сервері, наприклад "/uploads/1732...-ab12.webp"
+        // повна адреса картинки в Cloudinary: "https://res.cloudinary.com/..."
         coverImage: { type: String, default: null },
+        // id картинки в Cloudinary — щоб видалити її; фронтенду не віддається
+        coverPublicId: { type: String, default: null },
         tags: { type: [String], default: [] },
         status: { type: String, enum: POST_STATUSES, default: "draft" },
         publishedAt: { type: Date, default: null },
