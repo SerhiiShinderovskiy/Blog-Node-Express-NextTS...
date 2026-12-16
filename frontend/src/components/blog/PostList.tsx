@@ -7,9 +7,10 @@ export default async function PostList() {
 
     return (
         <div className="[&>article:first-child>div:first-child]:hidden">
-            {items.map((post: Post) => (
+            {items.map((post: Post, index) => (
                 <PostCard
                     key={post.id}
+                    isPriority={index === 0}
                     {...post}
                 />
             ))}

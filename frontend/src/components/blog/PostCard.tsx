@@ -9,6 +9,7 @@ export default async function PostCard({
   excerpt,
   author,
   publishedAt,
+  isPriority = false,
 }: Post) {
   return (
     <article className="">
@@ -20,11 +21,13 @@ export default async function PostCard({
               className="bg-gray-100 w-full max-h-28 h-full text-gray-400 rounded-lg"
             />
           : <Image
-              src={`http://localhost:4000${coverImage}`}
+              src={coverImage}
               alt={coverImage}
               width={100}
               height={50}
               className="object-cover aspect-video w-full rounded-2xl"
+              fetchPriority={isPriority ? "high" : "auto"}
+              loading={isPriority ? "eager" : "lazy"}
             />
           }
         </div>
