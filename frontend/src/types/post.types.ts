@@ -15,7 +15,11 @@ export type Post = {
     createdAt: string;
     updatedAt: string;
     author: Author | null;
+}
+
+export type PostProps = Post & {
     isPriority?: boolean;
+    slug: string,
 }
 
 export type PostResponse = {

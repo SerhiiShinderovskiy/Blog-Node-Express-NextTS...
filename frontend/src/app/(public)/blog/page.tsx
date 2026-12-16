@@ -3,12 +3,11 @@ import { Suspense } from "react";
 
 export default function Page() {
   return (
-    <div className="flex flex-col gap-5 py-4 px-3">
+    <div className="flex flex-col gap-5 py-4 px-3 max-w-360">
       <h1>Posts</h1>
       <Suspense fallback={"Loading Posts"}>
         <PostList/>
       </Suspense>
     </div>
-    
   );
 }

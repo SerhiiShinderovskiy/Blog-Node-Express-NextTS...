@@ -1,30 +1,40 @@
 import { formatDate } from "@/lib/datePost";
-import type { Post } from "@/types/post.types";
+import type { PostProps } from "@/types/post.types";
 import Image from "next/image";
 import {ImageIcon} from "lucide-react";
+import Link from "next/link";
+import { PAGES } from "@/config/pages.config";
 
-export default async function PostCard({
+export default function PostCard({
   coverImage,
   title,
   excerpt,
   author,
   publishedAt,
   isPriority = false,
-}: Post) {
+  slug,
+}: PostProps) {
   return (
-    <article className="">
-      <div className="w-full h-px bg-white mb-3.5 mt-3.5"/>
-      <div className="flex w-full gap-4">
-        <div className="w-1/4 shrink-0 items-center flex justify-center">
+    <article className="max-w-200 w-full">
+      {!isPriority && (
+        <div className="h-px bg-white mb-3.5 mt-3.5" />
+      )}
+
+      <Link 
+        className="flex gap-4 flex-col sm:flex-row"
+        href={PAGES.BLOG_POST(slug)}
+      >
+        <div className="sm:w-1/4 shrink-0 items-center flex justify-center">
           {coverImage === null
           ? <ImageIcon 
               className="bg-gray-100 w-full max-h-28 h-full text-gray-400 rounded-lg"
             />
           : <Image
               src={coverImage}
-              alt={coverImage}
-              width={100}
-              height={50}
+              alt={title}
+              width={400}
+              height={225}
+              sizes="25vw"
               className="object-cover aspect-video w-full rounded-2xl"
               fetchPriority={isPriority ? "high" : "auto"}
               loading={isPriority ? "eager" : "lazy"}
@@ -37,7 +47,7 @@ export default async function PostCard({
           <p className="line-clamp-2">{excerpt}</p>
 
           <div className="flex items-center gap-1.5 mt-auto">
-            <span className="flex gap-1.5">{author?.name}</span>
+            <span className="flex gap-1.5">{author?.name ?? "author name"}</span>
             <span aria-hidden={true}>·</span>
             <time dateTime={publishedAt ?? undefined}>
               {formatDate(publishedAt)}
@@ -45,7 +55,7 @@ export default async function PostCard({
           </div>
           
         </div>
-      </div>
+      </Link>
     </article>
   );
 }
