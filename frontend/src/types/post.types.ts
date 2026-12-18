@@ -1,4 +1,4 @@
-export type Author = {
+export interface Author {
     id: string;
     name: string;
 }
@@ -17,14 +17,22 @@ export type Post = {
     author: Author | null;
 }
 
-export type PostProps = Post & {
+export interface PostProps extends Post {
     isPriority?: boolean;
     slug: string,
 }
 
-export type PostResponse = {
+export type PostWithContent = Post & {
+    content: string;
+}
+
+export interface PostResponse {
     items: Post[];
     total: number;
     page: number;
     totalPages: number;
+}
+
+export interface PostDetailResponse {
+    post: PostWithContent;
 }
