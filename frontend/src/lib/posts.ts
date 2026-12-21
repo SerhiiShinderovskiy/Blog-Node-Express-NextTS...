@@ -1,5 +1,6 @@
 import type { PostDetailResponse, PostResponse } from "@/types/post.types";
 import { apiFetch } from "./api";
+import { notFound } from "next/navigation";
 
 export async function getPosts(): Promise<PostResponse> {
     const response = await apiFetch("/api/posts");
@@ -12,15 +13,15 @@ export async function getPosts(): Promise<PostResponse> {
 }
 
 export async function getPost(slug: string): Promise<PostDetailResponse> {
-    const post = await apiFetch(`/api/post/${slug}`);
+    const response = await apiFetch(`/api/posts/${slug}`);
 
-    if (post.status === 404) {
-        throw new Error('Post not found');
+    if (response.status === 404) {
+        notFound();
     }
 
-    if (!post.ok) {
+    if (!response.ok) {
         throw new Error('Failed to fetch post');
     }
 
-    return post.json();
+    return response.json();
 }

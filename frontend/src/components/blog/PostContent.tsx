@@ -1,4 +1,4 @@
-export function PostContent() {
+export default async function PostContent({}) {
     
     return (
         <div>
