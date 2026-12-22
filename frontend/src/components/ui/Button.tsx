@@ -3,7 +3,7 @@ import {cn} from "@/lib/utils"
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "span";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "span" | "comeback";
   size?: "sm" | "md" | "lg" | "icon";
 }
 
@@ -22,6 +22,7 @@ export default function Button({
     outline: "border border-gray-300 text-gray-900 hover:bg-gray-100",
     ghost: "text-gray-900 hover:bg-gray-100",
     span: "border-none",
+    comeback: "text-[#93c5fd] ml-[8px]"
   };
 
   const sizes = {

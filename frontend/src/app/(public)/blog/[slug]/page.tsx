@@ -1,18 +1,11 @@
 import PostContent from "@/components/blog/PostContent";
 import { Suspense } from "react";
 
-interface Props {
-  params: Promise<{
-    slug: string;
-  }>
-}
-
-export default function Page({params}: Props) {
-  // const {slug} = await params;
+export default function Page({params}: PageProps<'/blog/[slug]'>) {
   
   return (
     <Suspense fallback={"Loading Content..."}>
-      <PostContent/>
+      <PostContent params={params}/>
     </Suspense>
   );
 }

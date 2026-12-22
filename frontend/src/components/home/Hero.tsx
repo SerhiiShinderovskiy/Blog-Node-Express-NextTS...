@@ -4,7 +4,7 @@ import { PAGES } from "@/config/pages.config";
 
 export default function Hero() {
   return (
-    <div className="flex flex-col gap-4 py-4 px-3 bg-primary">
+    <div className="flex flex-col gap-4 py-4 px-3 bg-primary rounded-2xl">
         <HorizontalLine/>
         <span className="uppercase text-green-600 bg-green-900 max-w-fit rounded-2xl px-2.5">welcome to my space</span>
         <h1 className="text-2xl">Ideas, stories & throughts.</h1>

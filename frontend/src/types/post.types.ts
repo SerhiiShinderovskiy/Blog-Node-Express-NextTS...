@@ -19,7 +19,6 @@ export type Post = {
 
 export interface PostProps extends Post {
     isPriority?: boolean;
-    slug: string,
 }
 
 export type PostWithContent = Post & {
@@ -35,4 +34,10 @@ export interface PostResponse {
 
 export interface PostDetailResponse {
     post: PostWithContent;
+}
+
+export interface PageOfPostProps {
+  params: Promise<{
+    slug: string;
+  }>
 }

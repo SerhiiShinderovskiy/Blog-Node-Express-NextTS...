@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="flex flex-col gap-5 py-4 px-3">
+    <footer className="flex flex-col gap-5 py-4 px-3 bg-primary rounded-t-xl">
       <div>
         <h2>
             About me
