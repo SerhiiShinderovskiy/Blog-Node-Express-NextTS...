@@ -1,9 +1,11 @@
+import { PAGES } from "@/config/pages.config";
 import { formatDate } from "@/lib/datePost";
 import { getPost } from "@/lib/posts";
 import type { PageOfPostProps } from "@/types/post.types";
 import { ImageIcon } from "lucide-react";
 import Image from "next/image";
-import Button from "../ui/Button";
+import Link from "next/link";
+import { ArrowLeft } from "../../../public/icons";
 
 export default async function PostContent({params}: PageOfPostProps) {
     const {slug} = await params;
@@ -12,9 +14,12 @@ export default async function PostContent({params}: PageOfPostProps) {
     
     return (
         <article className="flex flex-col items-center gap-5 py-4 px-3">
-            <Button variant="comeback">
-                Back to Posts
-            </Button>
+            <Link 
+                className="text-[#93c5fd] ml-2 flex items-center"
+                href={PAGES.BLOG}
+            >
+                <ArrowLeft/> Back to Posts
+            </Link>
             <div className="relative w-full aspect-video overflow-hidden max-h-175 max-w-310">
                 {post.coverImage === null
                 ? <ImageIcon 
