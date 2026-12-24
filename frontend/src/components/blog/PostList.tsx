@@ -6,7 +6,7 @@ export default async function PostList() {
     const {items} = await getPosts();
 
     return (
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center w-full">
             {items.map((post: Post, index) => (
                 <PostCard
                     key={post.id}

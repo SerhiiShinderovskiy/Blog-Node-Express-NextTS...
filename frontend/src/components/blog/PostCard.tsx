@@ -34,7 +34,7 @@ export default function PostCard({
               alt={title}
               width={400}
               height={225}
-              sizes="25vw"
+              sizes="sm:25vw 100vw"
               className="object-cover aspect-video w-full rounded-2xl"
               fetchPriority={isPriority ? "high" : "auto"}
               loading={isPriority ? "eager" : "lazy"}
@@ -47,7 +47,7 @@ export default function PostCard({
           <p className="line-clamp-2">{excerpt}</p>
 
           <div className="flex items-center gap-1.5 mt-auto">
-            <span className="flex gap-1.5">{author?.name ?? "author name"}</span>
+            <span className="flex gap-1.5">{author?.name ?? "Unknown author"}</span>
             <span aria-hidden={true}>·</span>
             <time dateTime={publishedAt ?? undefined}>
               {formatDate(publishedAt)}
