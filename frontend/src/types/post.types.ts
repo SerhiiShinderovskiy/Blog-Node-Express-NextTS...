@@ -41,3 +41,10 @@ export interface PageOfPostProps {
     slug: string;
   }>
 }
+
+export type ParamsProps = {
+    searchParams: Promise<{
+        page?: string;
+        tag?: string;
+    }>;
+};

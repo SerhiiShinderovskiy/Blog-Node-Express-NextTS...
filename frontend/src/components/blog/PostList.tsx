@@ -1,9 +1,10 @@
 import { getPosts } from "@/lib/posts";
-import type { Post } from "@/types/post.types";
+import type { ParamsProps, Post } from "@/types/post.types";
 import PostCard from "./PostCard";
 
-export default async function PostList() {
+export default async function PostList({searchParams}: ParamsProps) {
     const {items} = await getPosts();
+    const {page, tag} = await searchParams;
 
     return (
         <div className="flex flex-col items-center w-full">
