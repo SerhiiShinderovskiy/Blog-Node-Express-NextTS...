@@ -3,8 +3,11 @@ import type { ParamsProps, Post } from "@/types/post.types";
 import PostCard from "./PostCard";
 
 export default async function PostList({searchParams}: ParamsProps) {
-    const {items} = await getPosts();
     const {page, tag} = await searchParams;
+    const {items} = await getPosts(
+        page ? Number(page) : undefined,
+        tag
+    );
 
     return (
         <div className="flex flex-col items-center w-full">
