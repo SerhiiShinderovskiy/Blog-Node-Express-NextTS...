@@ -5,10 +5,10 @@ import { useEffect } from "react";
 
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("Application error:", error);
@@ -26,7 +26,7 @@ export default function Error({
       </p>
 
       <Button
-        onClick={() => reset()}
+        onClick={() => retry()}
         className="rounded-md bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
       >
         Try again

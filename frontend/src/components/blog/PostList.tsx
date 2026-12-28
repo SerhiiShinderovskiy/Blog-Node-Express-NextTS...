@@ -4,10 +4,14 @@ import PostCard from "./PostCard";
 
 export default async function PostList({searchParams}: ParamsProps) {
     const {page, tag} = await searchParams;
-    const {items} = await getPosts(
-        page ? Number(page) : undefined,
-        tag
-    );
+
+    const pageNumber = Number(page);
+    const validPage = Number.isInteger(pageNumber) && pageNumber >= 1 
+        ? pageNumber 
+        : 1;
+
+    const {items} = await getPosts(validPage, tag);
+    // Порожній список (?tag=zzz) показує пусте місце. Додай «No posts yet».
 
     return (
         <div className="flex flex-col items-center w-full">
