@@ -11,16 +11,17 @@ export default async function PostList({searchParams}: ParamsProps) {
         : 1;
 
     const {items} = await getPosts(validPage, tag);
-    // Порожній список (?tag=zzz) показує пусте місце. Додай «No posts yet».
 
     return (
         <div className="flex flex-col items-center w-full">
-            {items.map((post: Post, index) => (
-                <PostCard
-                    key={post.id}
-                    isPriority={index === 0}
-                    {...post}
-                />
+            {(items.length === 0) 
+                ? "No posts yet" 
+                : items.map((post: Post, index) => (
+                    <PostCard
+                        key={post.id}
+                        isPriority={index === 0}
+                        {...post}
+                    />
             ))}
         </div>
     );
