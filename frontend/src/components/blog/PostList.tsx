@@ -11,7 +11,7 @@ export default async function PostList({searchParams}: ParamsProps) {
         ? pageNumber 
         : 1;
 
-    const {items} = await getPosts(validPage, tag);
+    const {items, page: currentPage, totalPages} = await getPosts(validPage, tag);
 
     return (
         <div className="flex flex-col items-center w-full">
@@ -25,8 +25,8 @@ export default async function PostList({searchParams}: ParamsProps) {
                     />
             ))}
             <Pagination
-                currentPage={validPage}
-                totalPages={}
+                currentPage={currentPage}
+                totalPages={totalPages}
             />
         </div>
     );
