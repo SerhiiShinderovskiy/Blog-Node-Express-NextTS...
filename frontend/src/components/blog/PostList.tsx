@@ -1,6 +1,7 @@
 import { getPosts } from "@/lib/posts";
 import type { ParamsProps, Post } from "@/types/post.types";
 import PostCard from "./PostCard";
+import { Pagination } from "./Pagination";
 
 export default async function PostList({searchParams}: ParamsProps) {
     const {page, tag} = await searchParams;
@@ -23,6 +24,10 @@ export default async function PostList({searchParams}: ParamsProps) {
                         {...post}
                     />
             ))}
+            <Pagination
+                currentPage={validPage}
+                totalPages={}
+            />
         </div>
     );
 }

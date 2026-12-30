@@ -1,11 +1,11 @@
 interface Props {
-    page: number,
+    currentPage: number,
     totalPages: number,
-    tag: string,
+    tag?: string,
 }
 
 export function Pagination({
-    page,
+    currentPage,
     totalPages,
     tag
 }: Props) {
