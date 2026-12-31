@@ -14,7 +14,7 @@ export default async function PostList({searchParams}: ParamsProps) {
     const {items, page: currentPage, totalPages} = await getPosts(validPage, tag);
 
     return (
-        <div className="flex flex-col items-center w-full">
+        <div className="flex flex-col items-center w-full gap-5">
             {(items.length === 0) 
                 ? "No posts yet" 
                 : items.map((post: Post, index) => (

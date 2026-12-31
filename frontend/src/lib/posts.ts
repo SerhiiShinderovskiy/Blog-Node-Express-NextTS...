@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 
 export async function getPosts(
     page?: number,
-    tag?: string
+    tag?: string,
+    limit: number = 1
 ): Promise<PostResponse> {
     const searchParams = new URLSearchParams();
+
+    searchParams.set("limit", String(limit));
 
     if (page !== undefined) {
         searchParams.set("page", String(page));

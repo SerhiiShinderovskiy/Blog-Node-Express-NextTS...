@@ -4,6 +4,7 @@
   --background: #ffffff;
   --foreground: #171717;
   --dark-gray: #202b3b;
+  --light-black: #242424;
 }
 
 @theme inline {
@@ -12,6 +13,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-primary: var(--dark-gray);
+  --color-btn-bg: var(--light-black);
 }
 
 @media (prefers-color-scheme: dark) {
