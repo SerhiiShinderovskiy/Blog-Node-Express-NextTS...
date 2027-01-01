@@ -1,3 +1,4 @@
+import { PAGES } from "@/config/pages.config";
 import PaginationControl from "../ui/PaginationControl";
 
 interface Props {
@@ -19,7 +20,7 @@ export function Pagination({
         }
 
         const query = searchParams.toString();
-        const url = query ? `/api/posts?${query}` : "/api/posts";
+        const url = query ? `${PAGES.BLOG}?${query}` : `${PAGES.BLOG}`;
 
         return url;
     }
@@ -28,11 +29,11 @@ export function Pagination({
         <nav>
             <ul className="flex gap-3">
                 {/* Prev */}
-                <li>
+                {/* <li>
                     <a href="" aria-label="Previous page">
                         &laquo;
                     </a>
-                </li>
+                </li> */}
 
                 {/* Pages */}
                 <li>
@@ -56,11 +57,11 @@ export function Pagination({
                 </li>
 
                 {/* Next */}
-                <li>
+                {/* <li>
                     <PaginationControl href="" aria-label="Next page">
                         &raquo;
                     </PaginationControl>
-                </li>
+                </li> */}
             </ul>
         </nav>
     );

@@ -27,6 +27,7 @@ export default async function PostList({searchParams}: ParamsProps) {
             <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
+                tag={tag}
             />
         </div>
     );
